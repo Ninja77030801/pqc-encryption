@@ -57,6 +57,12 @@ def decrypt_private_message_with_private_key(package_json: str, recipient_privat
 kem_alg = "ML-KEM-768"
 KEY_FILE = "private_key.asc"
 
+if not os.path.exists("./public_keys"):
+    os.makedirs("./public_keys")
+
+if not os.path.exists("./output"):
+    os.makedirs("./output")
+
 if os.path.exists(KEY_FILE) and os.path.exists("user_public_key.asc"):
     with open(KEY_FILE, "rb") as f:
         private_key = f.read()
