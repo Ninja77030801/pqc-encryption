@@ -55,8 +55,6 @@ COPY --from=builder /usr/local /usr/local
 WORKDIR /app
 COPY . .
 RUN python -m pip install pycryptodome
-RUN mkdir public_keys
-RUN mkdir output
 
 ENV OQS_INSTALL_PATH=${PREFIX}
 ENV LD_LIBRARY_PATH=${PREFIX}/lib
