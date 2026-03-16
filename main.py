@@ -55,18 +55,18 @@ def decrypt_private_message_with_private_key(package_json: str, recipient_privat
 # ---------- Key handling ----------
 
 kem_alg = "ML-KEM-768"
-KEY_FILE = "private_key.asc"
+KEY_FILE = "data/private_key.asc"
 
-if not os.path.exists("./public_keys"):
-    os.makedirs("./public_keys")
+if not os.path.exists("./data/public_keys"):
+    os.makedirs("./data/public_keys")
 
-if not os.path.exists("./output"):
+if not os.path.exists("./data/output"):
     os.makedirs("./output")
 
-if os.path.exists(KEY_FILE) and os.path.exists("user_public_key.asc"):
+if os.path.exists(KEY_FILE) and os.path.exists("data/user_public_key.asc"):
     with open(KEY_FILE, "rb") as f:
         private_key = f.read()
-    with open("user_public_key.asc", "rb") as f:
+    with open("data/user_public_key.asc", "rb") as f:
         user_public_key = f.read()
     user_kem = oqs.KeyEncapsulation(kem_alg, secret_key=private_key)
     print("Successfully loaded existing keypair!\n")
@@ -76,7 +76,7 @@ else:
     private_key = user_kem.export_secret_key()
     with open(KEY_FILE, "wb") as f:
         f.write(private_key)
-    with open("user_public_key.asc", "wb") as f:
+    with open("data/user_public_key.asc", "wb") as f:
         f.write(user_public_key)
     print("Generated new keypair!\n")
 
@@ -94,16 +94,16 @@ choice = int(input("> "))
 # ---------- Encrypt ----------
 
 if choice == 1:
-    os.makedirs("./output", exist_ok=True)
+    os.makedirs("./data/output", exist_ok=True)
 
     files = [
-        os.path.join("./public_keys", f)
-        for f in os.listdir("./public_keys")
-        if os.path.isfile(os.path.join("./public_keys", f)) and f.lower().endswith(".asc")
+        os.path.join("./data/public_keys", f)
+        for f in os.listdir("./data/public_keys")
+        if os.path.isfile(os.path.join("./data/public_keys", f)) and f.lower().endswith(".asc")
     ]
 
     if not files:
-        print("No .asc public keys found in ./public_keys/")
+        print("No .asc public keys found in ./data/public_keys/")
         exit()
 
     for i, path in enumerate(files, start=1):
@@ -147,7 +147,7 @@ elif choice == 2:
 # ---------- Export public key ----------
 
 elif choice == 3:
-    os.makedirs("./output", exist_ok=True)
-    with open("./output/personal_public_key.asc", "wb") as f:
+    os.makedirs("./data/output", exist_ok=True)
+    with open("./data/output/personal_public_key.asc", "wb") as f:
         f.write(user_public_key)
     print("Public key exported successfully!")
