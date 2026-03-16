@@ -61,7 +61,7 @@ if not os.path.exists("./data/public_keys"):
     os.makedirs("./data/public_keys")
 
 if not os.path.exists("./data/output"):
-    os.makedirs("./output")
+    os.makedirs("./data/output")
 
 if os.path.exists(KEY_FILE) and os.path.exists("data/user_public_key.asc"):
     with open(KEY_FILE, "rb") as f:
