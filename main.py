@@ -1,4 +1,5 @@
 import json
+import base64
 import hashlib
 import os
 import oqs
@@ -148,6 +149,7 @@ elif choice == 2:
 
 elif choice == 3:
     os.makedirs("./data/output", exist_ok=True)
-    with open("./data/output/personal_public_key.asc", "wb") as f:
-        f.write(user_public_key)
+    with open("./data/output/user_public_key.txt", "wb") as f:
+        public_key_base64 = base64.b64encode(user_public_key)
+        f.write(public_key_base64)
     print("Public key exported successfully!")
