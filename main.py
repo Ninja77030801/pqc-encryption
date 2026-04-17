@@ -88,6 +88,7 @@ print("What would you like to do?")
 print("1. Encrypt Message")
 print("2. Decrypt Message")
 print("3. Export Public Key")
+print("4. Import recipient's public key from .txt file")
 
 choice = int(input("> "))
 
@@ -95,12 +96,12 @@ choice = int(input("> "))
 # ---------- Encrypt ----------
 
 if choice == 1:
-    os.makedirs("./data/output", exist_ok=True)
+    os.makedirs(os.path.join(os.getcwd(), "data", "output"), exist_ok=True)
 
     files = [
-        os.path.join("./data/public_keys", f)
-        for f in os.listdir("./data/public_keys")
-        if os.path.isfile(os.path.join("./data/public_keys", f)) and f.lower().endswith(".asc")
+        os.path.join(os.getcwd(), "data", "public_keys", f)
+        for f in os.listdir(os.path.join(os.getcwd(), "data", "public_keys"))
+        if os.path.isfile(os.path.join(os.getcwd(), "data", "public_keys", f)) and f.lower().endswith(".asc")
     ]
 
     if not files:
@@ -121,7 +122,7 @@ if choice == 1:
 
     encrypted_package = encrypt_message_for_recipient(message, recipient_public_key)
 
-    output_path = os.path.join("./output", f"{rec_name}.json")
+    output_path = os.path.join(os.getcwd(), "data", "output", f"{rec_name}.json")
     with open(output_path, "w", encoding="utf-8") as f:
         f.write(encrypted_package)
 
@@ -148,8 +149,26 @@ elif choice == 2:
 # ---------- Export public key ----------
 
 elif choice == 3:
-    os.makedirs("./data/output", exist_ok=True)
-    with open("./data/output/user_public_key.txt", "wb") as f:
+    os.makedirs("`pwd`/data/output", exist_ok=True)
+    with open("`pwd`/data/output/user_public_key.txt", "wb") as f:
         public_key_base64 = base64.b64encode(user_public_key)
         f.write(public_key_base64)
     print("Public key exported successfully!")
+
+# ---------- Import recipient's public key ----------
+elif choice == 4:
+    file_path = input("Enter the path of the recipient's public key (.txt file): ")
+
+    with open(file_path, "rb") as f:
+        public_key_base64 = f.read()
+
+    try:
+        recipient_name = input("Enter the name of the recipient: ")
+        recipient_public_key: bytes = base64.b64decode(public_key_base64)
+        output_path = os.path.join("./data/public_keys", f"{recipient_name}.asc")
+        with open(output_path, "wb") as f:
+            f.write(recipient_public_key)
+        print("Recipient's public key imported successfully!")
+    except Exception as e:
+        print("Failed to import public key. Ensure the file is a valid base64-encoded .txt file.")
+        print(e)
