@@ -64,6 +64,9 @@ if not os.path.exists("./data/public_keys"):
 if not os.path.exists("./data/output"):
     os.makedirs("./data/output")
 
+if not os.path.exists("./data/input"):
+    os.makedirs("./data/input")
+
 if os.path.exists(KEY_FILE) and os.path.exists("data/user_public_key.asc"):
     with open(KEY_FILE, "rb") as f:
         private_key = f.read()
@@ -149,26 +152,40 @@ elif choice == 2:
 # ---------- Export public key ----------
 
 elif choice == 3:
-    os.makedirs("`pwd`/data/output", exist_ok=True)
-    with open("`pwd`/data/output/user_public_key.txt", "wb") as f:
-        public_key_base64 = base64.b64encode(user_public_key)
-        f.write(public_key_base64)
+    os.makedirs(os.path.join(os.getcwd(), "data", "output"), exist_ok=True)
+    with open(os.path.join(os.getcwd(), "data", "output", "user_public_key.txt"), "wb") as f:
+        public_key_hex = user_public_key.hex().encode("utf-8")
+        f.write(public_key_hex)
     print("Public key exported successfully!")
 
 # ---------- Import recipient's public key ----------
 elif choice == 4:
-    file_path = input("Enter the path of the recipient's public key (.txt file): ")
+    input_files = [
+        os.path.join(os.getcwd(), "data", "input", f)
+        for f in os.listdir(os.path.join(os.getcwd(), "data", "input")) if os.path.isfile(os.path.join(os.getcwd(), "data", "input", f)) and f.endswith(".txt")
+    ]
+
+    if not input_files:
+        print("No .txt files found in ./data/input/")
+        exit()
+
+    for i, path in enumerate(input_files, start=1):
+        print(f"File {i}: {os.path.basename(path)}")
+
+    file_choice = int(input("Which file do you wish to use?: "))
+    file_path = input_files[file_choice - 1]
 
     with open(file_path, "rb") as f:
-        public_key_base64 = f.read()
+        public_key_hex = f.read()
 
     try:
         recipient_name = input("Enter the name of the recipient: ")
-        recipient_public_key: bytes = base64.b64decode(public_key_base64)
+        recipient_public_key: bytes = bytes.fromhex(public_key_hex.decode("utf-8"))
         output_path = os.path.join("./data/public_keys", f"{recipient_name}.asc")
         with open(output_path, "wb") as f:
             f.write(recipient_public_key)
+        os.remove(file_path)
         print("Recipient's public key imported successfully!")
     except Exception as e:
-        print("Failed to import public key. Ensure the file is a valid base64-encoded .txt file.")
+        print("Failed to import public key. Ensure the file is a valid hexadecimal-encoded .txt file.")
         print(e)
