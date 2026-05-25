@@ -135,9 +135,15 @@ if choice == 1:
 # ---------- Decrypt ----------
 
 elif choice == 2:
-    file_path = input("Enter the path of the file here: ")
 
-    with open(file_path, "r", encoding="utf-8") as f:
+    files = [os.path.join(os.getcwd(), "data", "input", f) for f in os.listdir(os.path.join(os.getcwd(), "data", "input"))]
+
+    for x in range(len(files)):
+        print(f"File {x+1}: {os.path.basename(files[x])}")
+
+    file_choice = int(input("Which file do you wish to use?: "))
+    chosen_file = files[file_choice - 1]
+    with open(chosen_file, "rb") as f:
         encrypted_package = f.read()
 
     try:
