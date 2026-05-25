@@ -3,3 +3,4 @@ public_keys/
 *.venv/
 *.asc
 data/
+.idea
